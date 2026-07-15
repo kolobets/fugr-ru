@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тестирование Task Manager API</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1, h2 { color: #333; }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .endpoint {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #007bff;
+        }
+        .method {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+            color: white;
+            margin-right: 10px;
+        }
+        .method.get { background: #28a745; }
+        .method.post { background: #007bff; }
+        .method.put { background: #ffc107; color: #333; }
+        .method.delete { background: #dc3545; }
+        .url { font-family: monospace; font-size: 14px; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        button.delete-btn { background: #dc3545; }
+        button.delete-btn:hover { background: #c82333; }
+        .response {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .input-field {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 5px;
+            width: 300px;
+        }
+        textarea {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 5px;
+            width: 500px;
+            height: 100px;
+            font-family: 'Consolas', monospace;
+        }
+        .result {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<h1>📋 Task Manager API - Тестирование</h1>
+<p>API Base URL: <strong>http://fugr.my/api/tasks</strong></p>
+
+<!-- GET /api/tasks -->
+<div class="container">
+    <h2>1. GET /api/tasks - Получить все задачи</h2>
+    <div class="endpoint">
+        <span class="method get">GET</span>
+        <span class="url">/api/tasks?page=1&limit=10&search=проект&sort=due_date</span>
+    </div>
+    <button onclick="getTasks()">📋 Получить задачи</button>
+    <!--<button onclick="getTasksWithSearch()">🔍 Поиск "проект"</button>-->
+    <div id="getTasksResult" class="result"></div>
+</div>
+
+<!-- GET /api/tasks/{id} -->
+<div class="container">
+    <h2>2. GET /api/tasks/{id} - Получить задачу по ID</h2>
+    <div class="endpoint">
+        <span class="method get">GET</span>
+        <span class="url">/api/tasks/{id}</span>
+    </div>
+    <input type="number" id="getTaskId" value="1" class="input-field" placeholder="ID задачи">
+    <button onclick="getTask()">📄 Получить задачу</button>
+    <div id="getTaskResult" class="result"></div>
+</div>
+
+<!-- POST /api/tasks -->
+<div class="container">
+    <h2>3. POST /api/tasks - Создать задачу</h2>
+    <div class="endpoint">
+        <span class="method post">POST</span>
+        <span class="url">/api/tasks</span>
+    </div>
+    <textarea id="postData">{
+    "title": "Новая задача",
+    "description": "Описание новой задачи",
+    "due_date": "2026-07-30 18:00:00",
+    "priority": "высокий",
+    "category": "Работа",
+    "status": "не выполнена"
+}</textarea><br>
+    <button onclick="createTask()">➕ Создать задачу</button>
+    <div id="postTaskResult" class="result"></div>
+</div>
+
+<!-- PUT /api/tasks/{id} -->
+<div class="container">
+    <h2>4. PUT /api/tasks/{id} - Обновить задачу</h2>
+    <div class="endpoint">
+        <span class="method put">PUT</span>
+        <span class="url">/api/tasks/{id}</span>
+    </div>
+    <input type="number" id="updateTaskId" value="1" class="input-field" placeholder="ID задачи"><br>
+    <textarea id="putData">{
+    "title": "Обновленная задача",
+    "description": "Новое описание",
+    "due_date": "2026-07-30 18:00:00",
+    "priority": "средний",
+    "status": "выполнена"
+}</textarea><br>
+    <button onclick="updateTask()">✏️ Обновить задачу</button>
+    <div id="updateTaskResult" class="result"></div>
+</div>
+
+<!-- DELETE /api/tasks/{id} -->
+<div class="container">
+    <h2>5. DELETE /api/tasks/{id} - Удалить задачу</h2>
+    <div class="endpoint">
+        <span class="method delete">DELETE</span>
+        <span class="url">/api/tasks/{id}</span>
+    </div>
+    <input type="number" id="deleteTaskId" value="1" class="input-field" placeholder="ID задачи">
+    <button onclick="deleteTask()" class="delete-btn">🗑️ Удалить задачу</button>
+    <div id="deleteTaskResult" class="result"></div>
+</div>
+
+<script>
+    const API_BASE = '/api/tasks';
+
+    function showResponse(elementId, data, status) {
+        const container = document.getElementById(elementId);
+        const statusClass = status >= 200 && status < 300 ? 'success' : 'error';
+        const prettyData = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+        container.innerHTML = `
+                <div class="response">
+                    <span class="status ${statusClass}">Status: ${status}</span>
+                    <pre>${prettyData}</pre>
+                </div>
+            `;
+    }
+
+    async function request(url, options = {}) {
+        try {
+            const response = await fetch(url, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                }
+            });
+            const data = await response.json();
+            return { data, status: response.status };
+        } catch (error) {
+            return { data: { error: error.message }, status: 500 };
+        }
+    }
+
+    // 1. GET tasks
+    async function getTasks() {
+        const result = await request(`${API_BASE}?page=1&limit=10`);
+        showResponse('getTasksResult', result.data, result.status);
+    }
+
+    async function getTasksWithSearch() {
+        const result = await request(`${API_BASE}?search=проект&sort=due_date`);
+        showResponse('getTasksResult', result.data, result.status);
+    }
+
+    // 2. GET task by ID
+    async function getTask() {
+        const id = document.getElementById('getTaskId').value;
+        if (!id) {
+            showResponse('getTaskResult', { error: 'Введите ID задачи' }, 400);
+            return;
+        }
+        const result = await request(`${API_BASE}/${id}`);
+        showResponse('getTaskResult', result.data, result.status);
+    }
+
+    // 3. POST task
+    async function createTask() {
+        try {
+            const data = JSON.parse(document.getElementById('postData').value);
+            const result = await request(API_BASE, {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+            showResponse('postTaskResult', result.data, result.status);
+        } catch (e) {
+            showResponse('postTaskResult', { error: 'Ошибка в JSON: ' + e.message }, 400);
+        }
+    }
+
+    // 4. PUT task
+    async function updateTask() {
+        const id = document.getElementById('updateTaskId').value;
+        if (!id) {
+            showResponse('updateTaskResult', { error: 'Введите ID задачи' }, 400);
+            return;
+        }
+        try {
+            const data = JSON.parse(document.getElementById('putData').value);
+            const result = await request(`${API_BASE}/${id}`, {
+                method: 'PUT',
+                body: JSON.stringify(data)
+            });
+            showResponse('updateTaskResult', result.data, result.status);
+        } catch (e) {
+            showResponse('updateTaskResult', { error: 'Ошибка в JSON: ' + e.message }, 400);
+        }
+    }
+
+    // 5. DELETE task
+    async function deleteTask() {
+        const id = document.getElementById('deleteTaskId').value;
+        if (!id) {
+            showResponse('deleteTaskResult', { error: 'Введите ID задачи' }, 400);
+            return;
+        }
+        if (!confirm(`Удалить задачу #${id}?`)) return;
+        const result = await request(`${API_BASE}/${id}`, {
+            method: 'DELETE'
+        });
+        showResponse('deleteTaskResult', result.data, result.status);
+    }
+
+    // Автоматически загружаем задачи при открытии страницы
+    window.onload = function() {
+        getTasks();
+    };
+</script>
+</body>
+</html>

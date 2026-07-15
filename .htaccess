@@ -1,0 +1,29 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Перенаправляем все запросы к API на index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^api/.*$ index.php [QSA,L]
+    
+    # Разрешаем доступ к Swagger
+    RewriteRule ^swagger/ - [L]
+    
+    # Для всех остальных запросов
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# Настройки CORS
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET,POST,PUT,DELETE,OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type,Authorization,X-Requested-With"
+</IfModule>
+
+# Отключаем MultiViews
+Options -MultiViews
+
+# Устанавливаем кодировку
+AddDefaultCharset UTF-8

@@ -1,0 +1,19 @@
+{
+  "name": "future-group/task-manager-api",
+  "description": "REST API for managing tasks",
+  "type": "project",
+  "require": {
+    "php": ">=7.4"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^9.5"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "src/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit --bootstrap tests/bootstrap.php tests/"
+  }
+}

@@ -1,0 +1,67 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/apache/Dockerfile
+    container_name: task_manager_web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - mysql
+    environment:
+      - DB_HOST=MySQL-8.4
+      - DB_NAME=fugr
+      - DB_USER=fugr
+      - DB_PASS=oO5iTDG!uZAsw]m(
+    networks:
+      - task_network
+
+  mysql:
+    image: mysql:8.0
+    container_name: task_manager_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: fugr
+      MYSQL_USER: fugr
+      MYSQL_PASSWORD: oO5iTDG!uZAsw]m(
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+    networks:
+      task_network:
+        aliases:
+          - MySQL-8.4
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: task_manager_phpmyadmin
+    environment:
+      PMA_HOST: MySQL-8.4
+      PMA_PORT: 3306
+      PMA_USER: fugr
+      PMA_PASSWORD: oO5iTDG!uZAsw]m(
+      UPLOAD_LIMIT: 100M
+    ports:
+      - "8081:80"
+    depends_on:
+      - mysql
+    networks:
+      - task_network
+
+volumes:
+  mysql_data:
+    name: task_manager_mysql_data
+
+networks:
+  task_network:
+    driver: bridge
+    name: task_network
